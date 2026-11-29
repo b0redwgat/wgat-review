@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="neo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -170,6 +170,19 @@ body.grabbing, body.grabbing * { cursor: grabbing !important; }
 .pc.knight.black { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' style='color-scheme:light only' xmlns:xlink='http://www.w3.org/1999/xlink' fill-rule='evenodd' clip-rule='evenodd' image-rendering='optimizeQuality' shape-rendering='geometricPrecision' text-rendering='geometricPrecision' viewBox='0 0 50 50'%3E%3Cdefs%3E%3ClinearGradient xlink:href='%23a' id='b' x1='3295.1' x2='3321.5' y1='-411.88' y2='-411.88' gradientTransform='matrix(1.0621 0 0 1.0589 -3487.5 459.63)' gradientUnits='userSpaceOnUse'/%3E%3ClinearGradient id='a'%3E%3Cstop offset='0' stop-color='%23796c60'/%3E%3Cstop offset='1' stop-color='%234b403b'/%3E%3C/linearGradient%3E%3ClinearGradient xlink:href='%23a' id='c' x1='-177.63' x2='-151.24' y1='156.68' y2='156.68' gradientTransform='matrix(1.1509 0 0 1.1499 214.24 -138.92)' gradientUnits='userSpaceOnUse'/%3E%3C/defs%3E%3Cpath fill='url(%23b)' stroke='%231e1e1e' stroke-linejoin='round' stroke-width='1.6' d='m25.987 23.546-11.592 1.097-1.454-5.216 14.468-6.815 1.763-3.9 10.2 11.892-4.116 17.678H14.74c.245-11.292 9.64-8.1 11.247-14.736z' class='st28'/%3E%3Cpath d='m29.173 8.72-.879 1.945.426-.943c2.692 3.722 5.608 7.279 8.45 10.888l-5.285 17.671h3.372l4.117-17.671z' opacity='.15'/%3E%3Cpath fill='url(%23c)' stroke='%231e1e1e' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M13.24 38.286c-1.437 0-2.627 1.216-2.627 2.685v.545l.013 2.684h28.748l.013-2.684v-.545c0-1.468-1.19-2.685-2.627-2.685H25z'/%3E%3Cpath fill='%23fff' d='M15.62 37.633c.159-4.472 2.145-6.971 8.667-9.837-.987 1.107-6.405 2.237-8.667 9.837M14.418 21.67l-.523-1.803L28.03 13.21l1.217-2.764-.671 3.558-14.35 5.921z' opacity='.25'/%3E%3C/svg%3E"); }
 .pc.pawn.black { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' style='color-scheme:light only' fill-rule='evenodd' clip-rule='evenodd' image-rendering='optimizeQuality' shape-rendering='geometricPrecision' text-rendering='geometricPrecision' viewBox='0 0 50 50'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='-639.4' x2='-612.91' y1='-465.15' y2='-465.15' gradientTransform='matrix(.94331 0 0 1 615.66 493.37)' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23796c60'/%3E%3Cstop offset='1' stop-color='%234b403b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' stroke='%231e1e1e' stroke-linejoin='round' stroke-width='1.6' d='M25 12.264c-3.56 0-6.447 2.655-6.447 5.93 0 1.705.799 3.326 2.19 4.45h-1.666c-1.312 0-2.4.978-2.4 2.158v.438c0 1.18 1.088 2.157 2.4 2.157h2.376c0 7.293-9.342 6.457-8.689 16.78L25 44.167l12.236.008c.653-10.323-8.689-9.486-8.689-16.779h2.376c1.312 0 2.4-.978 2.4-2.157v-.438c0-1.18-1.087-2.157-2.4-2.157h-1.666c1.391-1.125 2.19-2.747 2.19-4.45 0-3.276-2.886-5.93-6.446-5.931z'/%3E%3Cpath d='M24.999 12.264c-.521 0-1.028.058-1.513.166 6.257.692 7.675 6.466 4.917 9.222-2.016 1.69-7.662.993-7.662.993 2.56.443 4.97 1.954 7.252 2.488-6.033 11.435 9.7 9.026 9.242 19.043.995-10.592-7.673-8.148-8.689-16.78h2.377c1.312 0 2.398-.977 2.398-2.156v-.438c0-1.18-1.086-2.158-2.398-2.158h-1.667c1.391-1.125 2.191-2.746 2.19-4.449 0-3.276-2.886-5.932-6.447-5.932z' opacity='.15'/%3E%3Cpath fill='%23fff' d='M22.959 13.401c-1.77 1.602-2.968 3.612-3.476 6.19 0 0-1.16-4.235 3.476-6.19m-9.617 30.018c.273-5.321 2.572-6.184 7.538-11.434-1.03 3.566-7.387 5.868-7.538 11.434' opacity='.25'/%3E%3C/svg%3E"); }
 /* pieces:end */
+/* Neo pieces, loaded straight from chess.com. If any of them can't load, the script takes the neo class off and the set above shows instead. */
+html.neo .pc.king.white { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/wk.png"); }
+html.neo .pc.queen.white { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/wq.png"); }
+html.neo .pc.rook.white { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/wr.png"); }
+html.neo .pc.bishop.white { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/wb.png"); }
+html.neo .pc.knight.white { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/wn.png"); }
+html.neo .pc.pawn.white { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/wp.png"); }
+html.neo .pc.king.black { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/bk.png"); }
+html.neo .pc.queen.black { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/bq.png"); }
+html.neo .pc.rook.black { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/br.png"); }
+html.neo .pc.bishop.black { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/bb.png"); }
+html.neo .pc.knight.black { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/bn.png"); }
+html.neo .pc.pawn.black { background-image: url("https://www.chess.com/chess-themes/pieces/neo/300/bp.png"); }
 .controls { display: flex; gap: 6px; padding-left: 30px; align-items: center; }
 .ctl { height: 40px; min-width: 48px; border-radius: 5px; border: 0; background: var(--surface); display: inline-grid; place-items: center; cursor: pointer; padding: 0 10px; color: var(--fg); }
 .ctl:hover:not(:disabled) { background: var(--surface-2); }
@@ -391,6 +404,13 @@ kbd { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--
 <script>
 (() => {
 'use strict';
+
+// The Neo pieces come from chess.com. If any of them fails to load, fall back to the built-in set so the board is never empty.
+for (const c of 'wb') for (const p of 'kqrbnp') {
+  const img = new Image();
+  img.onerror = () => document.documentElement.classList.remove('neo');
+  img.src = `https://www.chess.com/chess-themes/pieces/neo/300/${c}${p}.png`;
+}
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const SF_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/';
