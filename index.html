@@ -102,6 +102,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .strip .side { position: static; width: 32px; height: 32px; flex: none; transition: none; border-radius: 4px; background-color: var(--surface); background-size: 84% 84%; background-position: center; background-repeat: no-repeat; }
 .pname { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .prating { color: var(--muted); font-weight: 400; }
+.pguess { flex: none; font-size: 13px; padding: 4px 8px; border-radius: 4px; background: var(--surface); color: var(--muted); white-space: nowrap; cursor: help; }
+.pguess b { color: var(--fg); font-variant-numeric: tabular-nums; }
 .clock {
   margin-left: auto; flex: none; width: 80px; padding: 8px 0 7px; border-radius: 4px;
   font: 700 17px/1 var(--f-body); font-variant-numeric: tabular-nums; text-align: center;
@@ -246,6 +248,9 @@ textarea.input { height: 120px; padding: 10px 12px; font-size: 13px; line-height
 .acc .who { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc .num { font: 700 38px/1 var(--f-body); letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 6px; }
 .acc .cap { font-size: 13px; opacity: .7; margin-top: 2px; }
+.acc .est { margin-top: 10px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); font-size: 14px; }
+.acc .est b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.est-note { margin: 8px 2px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .counts { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
 .counts td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
 .counts tr:last-child td { border-bottom: 0; }
@@ -302,6 +307,10 @@ kbd { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--
   .controls { padding-left: 0; gap: 5px; }
   .ctl { min-width: 40px; padding: 0 8px; }
   .scroll { padding: 16px; }
+}
+@media (max-width: 520px) {
+  .pguess .pl { display: none; }
+  .pguess b::before { content: '≈'; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -663,6 +672,38 @@ function gameAccuracy(wins, startColor) {
   return out;
 }
 
+/* ---------- a rough rating from one game ---------- */
+// Fitted on 253 players from 131 real chess.com blitz and rapid games (ratings 100 to 3300) run through this page
+// at depth 16. Only moves made while the game was still open count (the mover's chances between 12% and 88%),
+// because once a game is won or lost nearly any move scores well. Two things go in: the harmonic mean of those
+// moves' accuracy and the share of them that were the engine's top move. (Game length helped a little too, but a
+// quick win over a weaker player would then count against you, so it's left out.) A straight fit pulls everyone
+// toward the middle, so it's stretched back out part of the way. Checked by leaving each player out of the fit:
+// about half the guesses land within 440 points. Blitz and rapid came out the same, so one formula does both.
+const GUESS = { lo: 12, hi: 88, min: 6, cap: 3000, mean: 1524, stretch: 1.47, w: [-241.8, 19.61, 1663.9] };
+function ratingGuess(G, evals, cls) {
+  const out = { w: null, b: null }, w = GUESS.w;
+  for (const c of ['w', 'b']) {
+    let n = 0, inv = 0, top = 0;
+    for (let k = 1; k <= G.plies.length; k++) {
+      if (G.plies[k - 1].color !== c || !cls[k] || cls[k].type === 'book' || !evals[k - 1] || !evals[k]) continue;
+      const before = c === 'w' ? evals[k - 1].win : 100 - evals[k - 1].win;
+      const after = c === 'w' ? evals[k].win : 100 - evals[k].win;
+      if (before < GUESS.lo || before > GUESS.hi) continue;
+      n++;
+      inv += 1 / Math.max(moveAccuracy(before, after), 1);
+      if (cls[k].type === 'best' || cls[k].type === 'brilliant' || cls[k].type === 'great') top++;
+    }
+    if (n < GUESS.min) continue;
+    const fit = w[0] + w[1] * (n / inv) + w[2] * (top / n);
+    const r = clamp(GUESS.mean + (fit - GUESS.mean) * GUESS.stretch, 100, GUESS.cap);
+    out[c] = { r: Math.round(r / 50) * 50, top: r >= GUESS.cap };
+  }
+  return out;
+}
+const guessTxt = g => g.r + (g.top ? '+' : '');
+const GUESS_NOTE = "“Played like” is a rough guess from the moves in this one game, so it can be a few hundred points off.";
+
 /* ---------- PGN ---------- */
 function parseClock(s) { const p = s.split(':').map(Number); let t = 0; for (const x of p) t = t * 60 + x; return t; }
 function parsePGN(pgn) {
@@ -989,7 +1030,7 @@ function judge(p, evB, evA, fenAfter, prev, prevCls, mates, inBook) {
 /* ---------- state ---------- */
 const S = {
   game: null, evals: [], cls: [], ply: 0, flipped: false, depth: 16, runId: 0, done: false,
-  tab: 'report', user: '', games: [], archives: [], archIdx: 0, acc: { w: null, b: null }, depthUsed: null, engineErr: null,
+  tab: 'report', user: '', games: [], archives: [], archIdx: 0, acc: { w: null, b: null }, guess: { w: null, b: null }, depthUsed: null, engineErr: null,
   // bumped by every new player lookup, so a slow answer for the last one can't land in the new list
   gen: 0,
   // line = moves you tried yourself, branching off the game at ply `from` (or off the start position with no game open)
@@ -1385,6 +1426,8 @@ function renderStrips() {
     const pl = G ? (color === 'w' ? G.white : G.black) : { name: color === 'w' ? 'White' : 'Black', rating: '' };
     el.append(h('span', { class: 'side ' + pieceClass(color === 'w' ? 'K' : 'k'), 'aria-hidden': 'true' }), h('span', { class: 'pname' }, pl.name));
     if (pl.rating) el.append(h('span', { class: 'prating' }, pl.rating));
+    const g = G && S.done ? S.guess[color] : null;
+    if (g) el.append(h('span', { class: 'pguess', title: GUESS_NOTE }, h('span', { class: 'pl' }, 'played like '), h('b', null, guessTxt(g))));
     const t = clockAt(color);
     if (G && t != null) el.append(h('span', { class: 'clock' + (stm === color ? ' on' : '') }, fmtClock(t)));
   }
@@ -1409,8 +1452,9 @@ function renderReport() {
     if (S.engineErr) pane.append(h('p', { class: 'msg err' }, S.engineErr));
     const accBox = (cls, pl) => h('div', { class: 'acc ' + cls },
       h('div', { class: 'who' }, pl.name + (pl.rating ? ` (${pl.rating})` : '')),
-      h('div', { class: 'num' }, '--'), h('div', { class: 'cap' }));
+      h('div', { class: 'num' }, '--'), h('div', { class: 'cap' }), h('div', { class: 'est', title: GUESS_NOTE }));
     pane.append(h('div', { class: 'acc-duo' }, accBox('w', G.white), accBox('b', G.black)));
+    pane.append(h('p', { class: 'est-note' }, GUESS_NOTE));
     const tb = h('tbody');
     for (const t of ORDER) {
       if (t === 'book' && !G.bookPly) continue;
@@ -1432,7 +1476,13 @@ function renderReport() {
     box.querySelector('.num').textContent = acc == null ? '--' : acc.toFixed(1);
     // a one-move game leaves the other player with nothing to score
     box.querySelector('.cap').textContent = acc != null ? 'accuracy' : S.done ? 'no moves' : S.engineErr ? 'engine not loaded' : `analyzing, ${pct}% done`;
+    const est = box.querySelector('.est'), g = S.done ? S.guess[c] : null;
+    est.textContent = '';
+    if (g) est.append('Played like ', h('b', null, guessTxt(g)));
+    else est.textContent = 'Not enough moves to guess a rating';
+    est.hidden = !S.done || acc == null;
   }
+  pane.querySelector('.est-note').hidden = !S.done || (!S.guess.w && !S.guess.b);
   const ct = counts();
   for (const tr of pane.querySelectorAll('tr[data-t]')) {
     const t = tr.dataset.t, a = tr.children[0], b = tr.children[2];
@@ -2056,6 +2106,7 @@ function cacheSave(G, depth) {
 }
 function finishAnalysis(depth) {
   S.acc = gameAccuracy(S.evals.map(e => e.win), S.game.startColor);
+  S.guess = ratingGuess(S.game, S.evals, S.cls);
   S.done = true;
   S.depthUsed = depth;
   setProgress(1);
@@ -2064,7 +2115,7 @@ async function analyze() {
   const G = S.game, run = ++S.runId, depth = S.depth, N = G.plies.length;
   S.evals = new Array(N + 1).fill(null);
   S.cls = new Array(N + 1).fill(null);
-  S.done = false; S.acc = { w: null, b: null }; S.depthUsed = depth;
+  S.done = false; S.acc = { w: null, b: null }; S.guess = { w: null, b: null }; S.depthUsed = depth;
   const cached = store.get(cacheKey(G.key, depth));
   if (Array.isArray(cached) && cached.length === N + 1 && cached.every(Boolean)) {
     // older saves didn't know a game could end on repetition, so the end position is redone from the rules
@@ -2115,7 +2166,7 @@ function openGame(G) {
   // clear the last game's results before anything draws, or the new board shows the old game's labels for a moment
   S.evals = new Array(G.plies.length + 1).fill(null);
   S.cls = new Array(G.plies.length + 1).fill(null);
-  S.done = false; S.acc = { w: null, b: null }; S.depthUsed = null; S.engineErr = null;
+  S.done = false; S.acc = { w: null, b: null }; S.guess = { w: null, b: null }; S.depthUsed = null; S.engineErr = null;
   buildBoard();
   $('finder').hidden = true;
   $('review').hidden = false;
